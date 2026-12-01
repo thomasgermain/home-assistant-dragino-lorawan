@@ -115,6 +115,7 @@ async def async_setup_entry(
                             translation_key="battery",
                             device_class=SensorDeviceClass.BATTERY,
                             native_unit_of_measurement=PERCENTAGE,
+                            suggested_display_precision=0,
                             state_class=SensorStateClass.MEASUREMENT,
                             entity_category=EntityCategory.DIAGNOSTIC,
                         ),
@@ -457,11 +458,12 @@ class DraginoBattery(LoRaWANEntity[DraginoDevice], SensorEntity):
 
     @property
     @override
-    def native_value(self) -> float | None:
+    def native_value(self) -> int | None:
         if (battery_level := self.device.battery_level) is not None:
-            return battery_level
+            return round(battery_level)
         if isinstance(self.device, (LDS02, LWL02)):
-            return self.device.battery_percentage
+            battery_percentage = self.device.battery_percentage
+            return round(battery_percentage) if battery_percentage is not None else None
         return None
 
 

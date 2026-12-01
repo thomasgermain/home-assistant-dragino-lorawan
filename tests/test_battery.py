@@ -56,6 +56,9 @@ async def test_battery_status(
     mock_connection.emit(event)
     await hass.async_block_till_done()
     assert hass.states.get("sensor.garden_battery").state == "72"
+    mock_connection.emit(replace(event, battery_level=72.6))
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.garden_battery").state == "73"
     for updates, expected in [
         ({"battery_level": 0}, "0"),
         ({"external_power_source": True}, "unknown"),
