@@ -1,0 +1,11 @@
+{
+  "model": "LDS02",
+  "f_port": 10,
+  "payload": "0b8801001bb300000000",
+  "expected": {
+    "battery": 85,
+    "battery_voltage": 2.952,
+    "event_count": 7091,
+    "last_event_duration": 0
+  }
+}

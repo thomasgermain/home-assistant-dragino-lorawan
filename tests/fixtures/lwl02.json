@@ -1,0 +1,11 @@
+{
+  "model": "LWL02",
+  "f_port": 10,
+  "payload": "0c1e0200000400000000",
+  "expected": {
+    "battery": 100,
+    "battery_voltage": 3.102,
+    "event_count": 4,
+    "last_event_duration": 0
+  }
+}

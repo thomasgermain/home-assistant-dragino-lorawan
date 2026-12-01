@@ -112,6 +112,7 @@ async def async_setup_entry(
                         coordinator,
                         SensorEntityDescription(
                             key="battery",
+                            translation_key="battery",
                             device_class=SensorDeviceClass.BATTERY,
                             native_unit_of_measurement=PERCENTAGE,
                             state_class=SensorStateClass.MEASUREMENT,
@@ -171,6 +172,7 @@ class DeviceSensorDescription(SensorEntityDescription):
 SIGNAL_SENSORS = (
     DeviceSensorDescription(
         key="rssi",
+        translation_key="rssi",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -217,6 +219,7 @@ class LHT65SensorDescription(SensorEntityDescription):
 LHT65_SENSORS = (
     LHT65SensorDescription(
         key="temperature",
+        translation_key="temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -224,6 +227,7 @@ LHT65_SENSORS = (
     ),
     LHT65SensorDescription(
         key="humidity",
+        translation_key="humidity",
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -249,6 +253,7 @@ LHT65_SENSORS = (
     ),
     LHT65SensorDescription(
         key="illuminance",
+        translation_key="illuminance",
         device_class=SensorDeviceClass.ILLUMINANCE,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,

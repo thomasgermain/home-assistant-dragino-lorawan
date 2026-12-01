@@ -1,0 +1,11 @@
+{
+  "model": "LT22222",
+  "f_port": 2,
+  "payload": "04ab04ac13101300df0041",
+  "expected": {
+    "voltage_1": 1.195,
+    "voltage_2": 1.196,
+    "current_1": 4.88,
+    "current_2": 4.864
+  }
+}

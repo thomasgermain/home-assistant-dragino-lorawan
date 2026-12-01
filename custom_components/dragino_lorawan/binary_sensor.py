@@ -49,6 +49,11 @@ async def async_setup_entry(
                             key="contact"
                             if isinstance(coordinator.data, LDS02)
                             else "moisture",
+                            translation_key=(
+                                "door"
+                                if isinstance(coordinator.data, LDS02)
+                                else "moisture"
+                            ),
                             device_class=(
                                 BinarySensorDeviceClass.DOOR
                                 if isinstance(coordinator.data, LDS02)
@@ -125,6 +130,7 @@ class CPL03LBBinarySensorDescription(BinarySensorEntityDescription):
 CPL03LB_BINARY_SENSORS = (
     CPL03LBBinarySensorDescription(
         key="contact_open",
+        translation_key="contact_open",
         device_class=BinarySensorDeviceClass.OPENING,
         value_fn=lambda device: device.contact_open,
     ),

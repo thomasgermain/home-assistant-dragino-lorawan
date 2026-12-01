@@ -14,6 +14,15 @@
   },
   "entity": {
     "binary_sensor": {
+      "contact_open": {
+        "name": "Opening"
+      },
+      "door": {
+        "name": "Door"
+      },
+      "moisture": {
+        "name": "Moisture"
+      },
       "contact_alarm": {
         "name": "Contact alarm"
       },
@@ -34,6 +43,21 @@
       }
     },
     "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "illuminance": {
+        "name": "Illuminance"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
       "cpl03lb_work_mode": {
         "name": "Work mode",
         "state": {

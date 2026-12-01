@@ -1,0 +1,11 @@
+{
+  "model": "LHT65",
+  "f_port": 2,
+  "payload": "cbf60b0d0376010add7fff",
+  "expected": {
+    "temperature": 28.29,
+    "humidity": 88.6,
+    "external_temperature": 27.81,
+    "battery_voltage": 3.062
+  }
+}

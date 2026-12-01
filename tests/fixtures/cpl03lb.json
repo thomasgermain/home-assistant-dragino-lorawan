@@ -1,0 +1,10 @@
+{
+  "model": "CPL03LB",
+  "f_port": 2,
+  "payload": "0300000200003c00000000",
+  "expected": {
+    "work_mode": "cpl01",
+    "pulse_count": 2,
+    "last_event_duration": 60
+  }
+}

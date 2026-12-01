@@ -6,6 +6,7 @@ from pathlib import Path
 from dragino_lorawan import LHT65
 from homeassistant.components.lorawan import async_register_connection
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import DATA_CUSTOM_COMPONENTS
 from homeassistant.setup import async_setup_component
 from lorawan_connection import DeviceDescriptor
 from lorawan_connection.mock import MockConnection
@@ -13,6 +14,12 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dragino_lorawan.const import DOMAIN
+
+
+@pytest.fixture(autouse=True)
+def custom_integrations_enabled(hass: HomeAssistant) -> None:
+    """Load integrations from the repository's custom_components directory."""
+    hass.data.pop(DATA_CUSTOM_COMPONENTS, None)
 
 
 @pytest.fixture

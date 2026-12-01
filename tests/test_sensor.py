@@ -1,0 +1,250 @@
+"""Tests for device readings and lifecycle."""
+
+from dataclasses import replace
+import json
+from pathlib import Path
+from typing import Any
+
+from dragino_lorawan import CPL03LB, LDS02, LHT65, LT22222, LWL02, DraginoDevice
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.util import dt as dt_util
+from lorawan_connection import (
+    AddedEvent,
+    DeviceDescriptor,
+    RemovedEvent,
+    UpdatedEvent,
+    UplinkEvent,
+)
+from lorawan_connection.mock import MockConnection
+import pytest
+from pytest_homeassistant.common import MockConfigEntry
+
+FIXTURE_DIR = Path(__file__).parent / "fixtures"
+
+
+def _load_sensor_fixture(name: str) -> dict[str, Any]:
+    """Load a recorded sensor payload and its expected states."""
+    return json.loads((FIXTURE_DIR / f"{name}.json").read_text(encoding="utf-8"))
+
+
+async def _test_device_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    model: type[DraginoDevice],
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay one model payload through each official catalog identity."""
+    fixture = _load_sensor_fixture(model.__name__.lower())
+    assert fixture["model"] == model.__name__
+    mock_connection.emit(RemovedEvent(descriptor=descriptor))
+    descriptor = replace(
+        descriptor,
+        stack=stack,
+        brand_id=model.identifiers[stack][0],
+        model_id=model.identifiers[stack][1],
+    )
+    mock_connection.stack_type = stack
+    mock_connection.emit(AddedEvent(descriptor=descriptor))
+
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    expected = fixture["expected"]
+    for key in expected:
+        assert hass.states.get(f"sensor.garden_{key}").state == "unknown"
+
+    mock_connection.emit(
+        UplinkEvent(
+            descriptor=descriptor,
+            received_at=dt_util.utcnow(),
+            f_port=fixture["f_port"],
+            data=bytes.fromhex(fixture["payload"]),
+        )
+    )
+    await hass.async_block_till_done()
+
+    for key, value in expected.items():
+        state = hass.states.get(f"sensor.garden_{key}")
+        assert state.state == str(value)
+        registered = entity_registry.async_get(state.entity_id)
+        assert registered.unique_id.startswith(f"network:{descriptor.dev_eui}:")
+
+    device = device_registry.async_get_device_by_identifier(
+        ("dragino_lorawan", f"network:{descriptor.dev_eui}"), config_entry.entry_id
+    )
+    assert device is not None
+    assert device.name == "Garden"
+    assert device.manufacturer == "Dragino"
+    assert device.model == model.model_name
+    assert device.config_entry_id == config_entry.entry_id
+
+    mock_connection.disconnect()
+    await hass.async_block_till_done()
+    for key in expected:
+        assert hass.states.get(f"sensor.garden_{key}").state == "unavailable"
+
+    manager = config_entry.runtime_data
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    assert not manager.coordinators
+
+
+@pytest.mark.parametrize("stack", LHT65.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lht65_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LHT65 sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LHT65,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", LDS02.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lds02_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LDS02 sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LDS02,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", LWL02.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lwl02_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LWL02 sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LWL02,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", CPL03LB.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_cpl03lb_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded CPL03-LB sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        CPL03LB,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", LT22222.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lt22222_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LT-22222-L sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LT22222,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.usefixtures("connection_entry")
+async def test_later_device(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+) -> None:
+    """Add devices after setup and update their names."""
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    added = replace(descriptor, dev_eui="0201010101010102", name="Second")
+    mock_connection.emit(AddedEvent(descriptor=added))
+    await hass.async_block_till_done()
+    entity = er.async_get(hass).async_get("sensor.second_temperature")
+    assert entity is not None
+    mock_connection.emit(UpdatedEvent(descriptor=replace(added, name="Renamed")))
+    await hass.async_block_till_done()
+    assert (
+        config_entry.runtime_data.coordinators[
+            ("network", added.dev_eui)
+        ].data.descriptor.name
+        == "Renamed"
+    )
+    await hass.config_entries.async_unload(config_entry.entry_id)
+
+
+@pytest.mark.usefixtures("connection_entry")
+async def test_optional_probes(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """Disable optional LHT65 probes until the user enables them."""
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    for key in ("illuminance", "external_voltage", "external_count", "battery_voltage"):
+        entity = er.async_get(hass).async_get(f"sensor.garden_{key}")
+        assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    await hass.config_entries.async_unload(config_entry.entry_id)
