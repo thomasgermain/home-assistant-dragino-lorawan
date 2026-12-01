@@ -4,7 +4,7 @@
   "packages": {
     ".": {
       "release-type": "python",
-      "pull-request-title-pattern": "chore: release ${version}",
+      "pull-request-title-pattern": "Release ${version}",
       "include-component-in-tag": false,
       "include-v-in-tag": false,
       "include-v-in-release-name": false,
