@@ -1,4 +1,4 @@
-"""Fixtures for Dragino LoRaWAN."""
+"""Fixtures for the dragino_lorawan integration."""
 
 from collections.abc import AsyncGenerator
 from pathlib import Path

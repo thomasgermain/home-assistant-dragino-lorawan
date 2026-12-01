@@ -1,1 +1,1 @@
-"""Tests for Dragino LoRaWAN."""
+"""Tests for the dragino_lorawan integration."""

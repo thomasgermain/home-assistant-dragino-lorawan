@@ -1,3 +1,3 @@
-"""Constants for Dragino LoRaWAN."""
+"""Constants for the dragino_lorawan integration."""
 
 DOMAIN = "dragino_lorawan"

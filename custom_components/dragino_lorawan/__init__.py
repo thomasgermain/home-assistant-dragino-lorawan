@@ -41,5 +41,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: DraginoConfigEntry) -> N
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DraginoConfigEntry) -> None:
-    """Unload Dragino LoRaWAN."""
+    """Unload entities; the manager releases the collection and coordinators."""
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)

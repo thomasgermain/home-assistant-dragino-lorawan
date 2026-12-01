@@ -1,4 +1,4 @@
-"""Dragino config flow."""
+"""Configure Dragino devices across all LoRaWAN connections."""
 
 from typing import Any, override
 
@@ -16,7 +16,7 @@ from .const import DOMAIN
 
 
 class DraginoConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Configure Dragino LoRaWAN."""
+    """Create one entry for all supported devices."""
 
     VERSION = 1
 
@@ -24,7 +24,7 @@ class DraginoConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Handle user setup."""
+        """Confirm setup without choosing a server."""
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         return await self.async_step_confirm(user_input)
@@ -33,13 +33,13 @@ class DraginoConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_integration_discovery(
         self, discovery_info: LoRaWANDiscoveryInfo | dict[str, Any]
     ) -> ConfigFlowResult:
-        """Handle LoRaWAN discovery."""
+        """Discover the vendor once across all servers."""
         return await self.async_step_user()
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Confirm device setup."""
+        """Confirm all supported devices in the selected server applications."""
         try:
             await async_validate_devices(
                 self.hass,

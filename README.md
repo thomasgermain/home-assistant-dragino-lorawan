@@ -20,7 +20,7 @@ balloobbot repository. Please submit issues and pull requests here.
 3. Configure a connection supported by your device in the table below.
 4. Add your device to the network server using its official catalog profile.
 5. Open **Settings > Devices & services** and configure the discovered
-   **Dragino LoRaWAN** integration. You can also select it under **Add integration**.
+   **Dragino** integration. You can also select it under **Add integration**.
 
 To install manually, copy `custom_components/dragino_lorawan` into your Home
 Assistant `config/custom_components` directory and restart.
