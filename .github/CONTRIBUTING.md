@@ -39,6 +39,12 @@ The **CI** workflow runs on pushes, pull requests, weekly, and manually. It test
 
 It also validates the integration with hassfest.
 
+## Releases
+
+Use Conventional Commit PR titles and squash merges (`fix:`, `feat:`, or `feat!:`).
+Release Please maintains the version files and release notes in a reviewed release
+PR. Do not bump versions manually.
+
 ## References
 
 Payload references: [Dragino TTN codecs](https://github.com/TheThingsNetwork/lorawan-devices/tree/master/vendor/dragino).
