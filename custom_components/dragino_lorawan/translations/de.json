@@ -1,0 +1,154 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dragino ist bereits konfiguriert",
+      "no_lorawan_connections": "Richte zuerst eine LoRaWAN-Verbindung ein.",
+      "no_supported_devices": "In deinen LoRaWAN-Verbindungen wurden keine unterstützten Dragino-Geräte gefunden.",
+      "single_instance_allowed": "Dragino ist bereits konfiguriert"
+    },
+    "step": {
+      "confirm": {
+        "description": "Richte Dragino-Geräte aus deinen LoRaWAN-Verbindungen ein."
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "contact_open": {
+        "name": "Öffnung"
+      },
+      "door": {
+        "name": "Tür"
+      },
+      "moisture": {
+        "name": "Feuchtigkeit"
+      },
+      "contact_alarm": {
+        "name": "Kontaktalarm"
+      },
+      "pa8_open": {
+        "name": "PA8-Kontakt"
+      },
+      "pa4_open": {
+        "name": "PA4-Kontakt"
+      },
+      "pb15_open": {
+        "name": "PB15-Kontakt"
+      },
+      "digital_input": {
+        "name": "Digitaleingang {channel}"
+      },
+      "door_open_alarm": {
+        "name": "Alarm bei offener Tür"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Batterie"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "illuminance": {
+        "name": "Beleuchtungsstärke"
+      },
+      "rssi": {
+        "name": "Signalstärke"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "cpl03lb_work_mode": {
+        "name": "Betriebsart",
+        "state": {
+          "cpl01": "Einzelner Kontakt",
+          "cpl03": "Drei Impulszähler",
+          "interrupt": "Drei Kontakteingänge"
+        }
+      },
+      "firmware_version": {
+        "name": "Firmware-Version"
+      },
+      "pulse_count": {
+        "name": "Impulsanzahl"
+      },
+      "pa8_count": {
+        "name": "PA8-Impulsanzahl"
+      },
+      "pa4_count": {
+        "name": "PA4-Impulsanzahl"
+      },
+      "pb15_count": {
+        "name": "PB15-Impulsanzahl"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "current": {
+        "name": "Stromstärke {channel}"
+      },
+      "digital_count": {
+        "name": "Digitaler Zähler {channel}"
+      },
+      "external_count": {
+        "name": "Externer Zähler"
+      },
+      "external_temperature": {
+        "name": "Externe Temperatur"
+      },
+      "external_voltage": {
+        "name": "Externe Spannung"
+      },
+      "voltage": {
+        "name": "Spannung {channel}"
+      },
+      "voltage_count": {
+        "name": "Spannungszähler {channel}"
+      },
+      "event_count": {
+        "name": "Ereignisanzahl"
+      },
+      "last_duration": {
+        "name": "Dauer des letzten Ereignisses"
+      },
+      "snr": {
+        "name": "Signal-Rausch-Verhältnis"
+      }
+    },
+    "switch": {
+      "digital_output": {
+        "name": "Digitalausgang {channel}"
+      },
+      "relay": {
+        "name": "Relais {channel}"
+      }
+    },
+    "button": {
+      "request_device_status": {
+        "name": "Gerätestatus anfordern"
+      },
+      "request_reset": {
+        "name": "Zurücksetzen anfordern"
+      }
+    },
+    "number": {
+      "reporting_interval": {
+        "name": "Meldeintervall"
+      }
+    }
+  },
+  "exceptions": {
+    "command_queue_timeout": {
+      "message": "Zeitüberschreitung beim Einreihen des Befehls. Er befindet sich möglicherweise noch in der Warteschlange des Netzwerkservers."
+    },
+    "command_failed": {
+      "message": "Der Befehl konnte nicht gesendet werden. Prüfe die LoRaWAN-Verbindung und die Schreibberechtigung des API-Schlüssels."
+    },
+    "command_timeout": {
+      "message": "Zeitüberschreitung beim Warten auf die Bestätigung des Geräts."
+    },
+    "interval_whole_seconds": {
+      "message": "Das Meldeintervall muss einer ganzen Anzahl von Sekunden entsprechen."
+    }
+  }
+}
