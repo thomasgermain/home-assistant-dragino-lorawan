@@ -1,0 +1,64 @@
+# Match PR titles OR commit messages. Append-only preserves manual labels.
+version: v1
+
+labels:
+  - label: feat
+    sync: false
+    matcher:
+      title: '^(feat|feature)(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^(feat|feature)(\([^\r\n)]+\))?!?:\s+\S'
+  - label: fix
+    sync: false
+    matcher:
+      title: '^fix(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^fix(\([^\r\n)]+\))?!?:\s+\S'
+  - label: perf
+    sync: false
+    matcher:
+      title: '^perf(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^perf(\([^\r\n)]+\))?!?:\s+\S'
+  - label: revert
+    sync: false
+    matcher:
+      title: '^revert(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^revert(\([^\r\n)]+\))?!?:\s+\S'
+  - label: chore
+    sync: false
+    matcher:
+      title: '^chore(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^chore(\([^\r\n)]+\))?!?:\s+\S'
+  - label: refactor
+    sync: false
+    matcher:
+      title: '^refactor(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^refactor(\([^\r\n)]+\))?!?:\s+\S'
+  - label: test
+    sync: false
+    matcher:
+      title: '^test(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^test(\([^\r\n)]+\))?!?:\s+\S'
+  - label: docs
+    sync: false
+    matcher:
+      title: '^docs(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^docs(\([^\r\n)]+\))?!?:\s+\S'
+  - label: style
+    sync: false
+    matcher:
+      title: '^style(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^style(\([^\r\n)]+\))?!?:\s+\S'
+  - label: build
+    sync: false
+    matcher:
+      title: '^build(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^build(\([^\r\n)]+\))?!?:\s+\S'
+  - label: ci
+    sync: false
+    matcher:
+      title: '^ci(\([^\r\n)]+\))?!?:\s+\S'
+      commits: '^ci(\([^\r\n)]+\))?!?:\s+\S'
+  - label: breaking-change
+    sync: false
+    matcher:
+      title: '^[a-z]+(\([^\r\n)]+\))?!:\s+\S'
+      commits: '(^[a-z]+(\([^\r\n)]+\))?!:\s+\S)|((^|[\r\n])BREAKING[ -]CHANGE:\s+\S)'

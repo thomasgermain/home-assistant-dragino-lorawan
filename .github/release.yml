@@ -1,0 +1,27 @@
+# GitHub-generated release descriptions; no CHANGELOG.md is written.
+changelog:
+  exclude:
+    labels:
+      - 'autorelease: pending'
+      - 'autorelease: tagged'
+      - release
+      - skip-release-notes
+  categories:
+    - title: '💥 Breaking changes'
+      labels: [breaking-change]
+    - title: '✨ Features'
+      labels: [feat]
+    - title: '🐛 Bug Fixes'
+      labels: [fix]
+    - title: '⚡ Performance Improvements'
+      labels: [perf]
+    - title: '⏪ Reverts'
+      labels: [revert]
+    - title: '🛠 Maintenance'
+      labels: [chore]
+    - title: '♻️ Refactoring'
+      labels: [refactor]
+    - title: '🧪 Tests'
+      labels: [test]
+    - title: '📝 Other Changes'
+      labels: ['*']
