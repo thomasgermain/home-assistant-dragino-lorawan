@@ -1261,7 +1261,7 @@ dev = [
     { name = "ha-ffmpeg" },
     { name = "hassil" },
     { name = "homeassistant", git = "https://github.com/home-assistant/core?rev=8e864cd3f180dbbe7fba8fcf29138cb0d3b0b988" },
-    { name = "lorawan-connection", specifier = "==1.3.2" },
+    { name = "lorawan-connection", specifier = "==1.4.0" },
     { name = "pytest-cov" },
     { name = "pytest-home-assistant", git = "https://github.com/home-assistant/core?subdirectory=packages%2Fpytest-home-assistant&rev=8e864cd3f180dbbe7fba8fcf29138cb0d3b0b988" },
     { name = "ruff" },
@@ -1461,11 +1461,11 @@ wheels = [
 
 [[package]]
 name = "lorawan-connection"
-version = "1.3.2"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e5/19/b47974781b49a5ae4643003da56e3bd6066ef7960471a87135304d581147/lorawan_connection-1.3.2.tar.gz", hash = "sha256:f0c4bbd4ab7b17ed02dad7d47d7d9e30cdcd58b1febfe0243cfda75ee7cf13c7", size = 140234, upload-time = "2026-11-08T14:24:13.813Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/12/36/66734f2a0d5d0cdcd11adb18350c6f11a5d6b2e0c9e1d26997e0fd625af2/lorawan_connection-1.4.0.tar.gz", hash = "sha256:f27993fb28d8c9818d36c68ed4ec9b8eb256446d72bf33e52081bdac652b0d61", size = 143728, upload-time = "2026-12-02T04:31:49.879Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/c4/5a8fba8b55602aeaabb1c970a5d9ee437e1ec759acbd5d2502136f56964e/lorawan_connection-1.3.2-py3-none-any.whl", hash = "sha256:47351de130bbc35c154d010b4df67ef0b663a3580284da7f9f4490da8a5aabfa", size = 64433, upload-time = "2026-11-08T14:24:12.456Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/ac/0e196300c4cab36716d9086f5a84bd75fc4b34d0adb2ceda20cb769d8516/lorawan_connection-1.4.0-py3-none-any.whl", hash = "sha256:7886755ac782109a03f6e2d0ba882b7d0e0eb8bfe18832cb2792d9a1e58ea477", size = 66044, upload-time = "2026-12-02T04:31:47.463Z" },
 ]
 
 [[package]]
