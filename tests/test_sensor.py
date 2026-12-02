@@ -5,7 +5,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-from dragino_lorawan import CPL03LB, LDS02, LHT65, LT22222, LWL02, DraginoDevice
+from dragino_lorawan import (
+    CPL03LB,
+    LDS02,
+    LHT65,
+    LHT65N,
+    LT22222,
+    LWL02,
+    DraginoDevice,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -111,6 +119,30 @@ async def test_lht65_sensors(
         descriptor,
         stack,
         LHT65,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", LHT65N.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lht65n_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LHT65N sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LHT65N,
         entity_registry,
         device_registry,
     )

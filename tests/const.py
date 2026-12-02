@@ -1,9 +1,18 @@
 """Supported Dragino models and their official catalog coverage."""
 
-from dragino_lorawan import CPL03LB, LDS02, LHT65, LT22222, LWL02, DraginoDevice
+from dragino_lorawan import (
+    CPL03LB,
+    LDS02,
+    LHT65,
+    LHT65N,
+    LT22222,
+    LWL02,
+    DraginoDevice,
+)
 
 MODELS: tuple[type[DraginoDevice], ...] = (
     LHT65,
+    LHT65N,
     LDS02,
     LWL02,
     CPL03LB,

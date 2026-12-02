@@ -93,6 +93,9 @@
       "external_count": {
         "name": "Externer Zähler"
       },
+      "external_humidity": {
+        "name": "Externe Luftfeuchtigkeit"
+      },
       "external_temperature": {
         "name": "Externe Temperatur"
       },

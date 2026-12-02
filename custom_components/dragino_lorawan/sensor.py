@@ -30,6 +30,7 @@ from dragino_lorawan import (
     CPL03LB,
     LDS02,
     LHT65,
+    LHT65N,
     LT22222,
     LWL02,
     ContactDevice,
@@ -126,6 +127,11 @@ async def async_setup_entry(
             async_add_entities(
                 LHT65Sensor(coordinator, description) for description in LHT65_SENSORS
             )
+            if isinstance(coordinator.data, LHT65N):
+                async_add_entities(
+                    ModelSensor(coordinator, description)
+                    for description in LHT65N_SENSORS
+                )
 
         elif isinstance(coordinator.data, (LDS02, LWL02)):
             async_add_entities(
@@ -298,6 +304,49 @@ class LHT65Sensor(LoRaWANEntity[DraginoDevice], SensorEntity):
         if TYPE_CHECKING:
             assert isinstance(device, LHT65)
         return self.entity_description.value_fn(device)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModelSensorDescription[DeviceT: DraginoDevice](SensorEntityDescription):
+    """Describe a value supplied by one model."""
+
+    value_fn: Callable[[DeviceT], str | float | int | None]
+
+
+class ModelSensor[DeviceT: DraginoDevice](LoRaWANEntity[DeviceT], SensorEntity):
+    """Represent a model-specific measurement."""
+
+    coordinator: DraginoCoordinator
+    entity_description: ModelSensorDescription[DeviceT]
+
+    @property
+    @override
+    def device_info(self) -> DeviceInfo:
+        return self.coordinator.device_info
+
+    @property
+    @override
+    def native_value(self) -> str | float | int | None:
+        return self.entity_description.value_fn(self.device)
+
+
+LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
+    ModelSensorDescription(
+        key="external_humidity",
+        translation_key="external_humidity",
+        device_class=SensorDeviceClass.HUMIDITY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: device.external_humidity,
+    ),
+    ModelSensorDescription(
+        key="firmware_version",
+        translation_key="firmware_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda device: device.firmware_version,
+    ),
+)
 
 
 @dataclass(frozen=True, kw_only=True)

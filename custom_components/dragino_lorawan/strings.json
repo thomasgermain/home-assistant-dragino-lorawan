@@ -93,6 +93,9 @@
       "external_count": {
         "name": "External count"
       },
+      "external_humidity": {
+        "name": "External humidity"
+      },
       "external_temperature": {
         "name": "External temperature"
       },

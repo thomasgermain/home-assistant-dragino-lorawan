@@ -12,7 +12,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from lorawan_connection import ConnectionUnavailable, DownlinkError
 
-from dragino_lorawan import CPL03LB, LWL02
+from dragino_lorawan import CPL03LB, LHT65N, LWL02
 
 from . import DraginoConfigEntry
 from .const import DOMAIN
@@ -32,8 +32,8 @@ async def async_setup_entry(
     def added(coordinator: DraginoCoordinator) -> None:
         if isinstance(coordinator.data, LWL02):
             async_add_entities([DraginoRequestReset(coordinator)])
-        elif isinstance(coordinator.data, CPL03LB):
-            async_add_entities([CPL03LBRequestStatus(coordinator)])
+        elif isinstance(coordinator.data, (CPL03LB, LHT65N)):
+            async_add_entities([DraginoRequestStatus(coordinator)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
 
@@ -69,7 +69,7 @@ class DraginoRequestReset(LoRaWANEntity[LWL02], ButtonEntity):
             ) from err
 
 
-class CPL03LBRequestStatus(LoRaWANEntity[CPL03LB], ButtonEntity):
+class DraginoRequestStatus(LoRaWANEntity[CPL03LB | LHT65N], ButtonEntity):
     """Request device information without assuming a response has arrived."""
 
     coordinator: DraginoCoordinator

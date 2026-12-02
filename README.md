@@ -34,14 +34,19 @@ Assistant `config/custom_components` directory and restart.
 | LWL02 | Water leak, event count, last leak duration, battery percentage, battery voltage, reporting interval, and Request reset | ChirpStack and The Things Network / The Things Stack |
 | LHT65 | Temperature, humidity, battery percentage, battery voltage, and external probe readings | The Things Network / The Things Stack |
 | CPL03-LB | Single contact and alarm, three pulse counters or three contact inputs, last event duration, battery percentage, battery voltage, firmware, work mode, and Request device status | ChirpStack and The Things Network / The Things Stack |
+| LHT65N | Temperature, humidity, battery percentage, battery voltage, external probe readings (including SHT31 humidity), firmware, and Request device status | ChirpStack |
 
 LT-22222-L input measurements depend on its reporting mode. Its firmware version
 remains unknown until a port-5 device-status report arrives. The integration does
 not request this report; [Dragino's manual](https://docs.dragino.com/docs/LoRaWAN-End-Node/io-controllers-sensor-nodes/lt-22222-l/#34226-query-firmware-version-frequency-band-subband-and-tdc-time)
 describes requesting it with a `26 01` downlink.
 
-LHT65 illuminance, external voltage, and external counter entities are disabled by
-default; enable the ones that match your attached probe.
+LHT65 and LHT65N illuminance, external voltage, and external counter entities,
+and LHT65N external humidity (SHT31 probe), are disabled by
+default; enable the ones that match your attached probe. LHT65N poll replies
+and retransmitted readings do not replace live readings. Its **Request device
+status** button queues `26 01` on port 2; the port-5 reply supplies the firmware
+version and battery voltage. The LHT65N is only in the ChirpStack device catalog.
 
 Relay and digital-output commands wait up to 30 seconds for acknowledgement.
 Their state changes when the device reports it. A timeout does not remove a
@@ -88,7 +93,7 @@ connection reports gateway metadata.
 Battery percentage uses LoRaWAN device-status reports when available. LDS02 and
 LWL02 otherwise estimate it from uplink voltage, following the
 [device profile decoders](https://github.com/BenAhrdt/LoRaWANDeviceProfiles/tree/main/DeviceProfiles/Dragino):
-2.1 V is 0% and 3.1 V is 100%, with values clamped to that range. LHT65 and CPL03-LB battery
+2.1 V is 0% and 3.1 V is 100%, with values clamped to that range. LHT65, LHT65N, and CPL03-LB battery
 percentage remains unknown until a LoRaWAN
 device-status report supplies it.
 
