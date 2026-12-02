@@ -21,8 +21,9 @@
           "jsonpath": "$.version"
         },
         {
-          "type": "generic",
-          "path": "uv.lock"
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='home-assistant-dragino-lorawan')].version"
         }
       ]
     }
