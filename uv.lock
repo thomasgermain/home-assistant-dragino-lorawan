@@ -1213,15 +1213,15 @@ wheels = [
 
 [[package]]
 name = "hassil"
-version = "3.13.0"
+version = "3.13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyyaml" },
     { name = "unicode-rbnf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/d2/9fa7a9e29e1bb883a70c368a00c0fd3f9810a5b68116c8c21893a469ac90/hassil-3.13.0.tar.gz", hash = "sha256:05a8acf8ba99b666bb15ffed1ffbc2d3ed342c57638250e7e3475e969cfa6f3f", size = 76619, upload-time = "2026-11-24T01:18:00.852Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/27/d489cb29722fd39f9f87da3f0fd31c7b5735b9ba20136794a57e23326090/hassil-3.13.1.tar.gz", hash = "sha256:b9b8369dee961b44dabf2adec83064971875fe0dfc070459ac001a78bdc2a994", size = 78136, upload-time = "2026-11-30T20:41:35.983Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/4d/ae520f23f18c7686badfca68b9998b2b4ed61c997296e2d13b82061a18de/hassil-3.13.0-py3-none-any.whl", hash = "sha256:e7a5e801e7c0ea2f6b65b610aafc908aba9213cf8fbca2d8731fca6ff713172f", size = 59790, upload-time = "2026-11-24T01:17:59.661Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/b2/6342805ee33fdeadc618ff0d56058e7185141b56eb6052deaa526c322bdf/hassil-3.13.1-py3-none-any.whl", hash = "sha256:815fe5555275a49cb4e0413ad7182c419dfa39480fbec2e1c8776f29218869b3", size = 60233, upload-time = "2026-11-30T20:41:34.713Z" },
 ]
 
 [[package]]
