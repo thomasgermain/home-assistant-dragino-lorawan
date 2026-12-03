@@ -43,6 +43,9 @@
       },
       "ultrasonic_probe": {
         "name": "Ultraschallsonde"
+      },
+      "external_probe": {
+        "name": "Externe Sonde"
       }
     },
     "sensor": {

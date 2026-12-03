@@ -1,0 +1,10 @@
+{
+  "model": "LHT52",
+  "f_port": 2,
+  "payload": "08cd022008fc0161cd4edd",
+  "expected": {
+    "temperature": 22.53,
+    "humidity": 54.4,
+    "external_temperature": 23.0
+  }
+}

@@ -36,6 +36,7 @@ Assistant `config/custom_components` directory and restart.
 | CPL03-LB | Single contact and alarm, three pulse counters or three contact inputs, last event duration, battery percentage, battery voltage, firmware, work mode, and Request device status | ChirpStack and The Things Network / The Things Stack |
 | LHT65N | Temperature, humidity, battery percentage, battery voltage, external probe readings (including SHT31 humidity), firmware, and Request device status | ChirpStack |
 | LDDS75 | Distance, battery percentage, battery voltage, external probe temperature, ultrasonic probe connectivity, and interrupt event | ChirpStack and The Things Network / The Things Stack |
+| LHT52 | Temperature, humidity, battery percentage, battery voltage, external probe temperature and connectivity, and firmware | The Things Network / The Things Stack |
 
 LT-22222-L input measurements depend on its reporting mode. Its firmware version
 remains unknown until a port-5 device-status report arrives. The integration does
@@ -57,6 +58,11 @@ optional DS18B20 probe temperature is disabled by default. **Ultrasonic probe**
 LDDS75 **Interrupt** events fire when a reading was sent because the
 external interrupt pin triggered (see `AT+INTMOD`), for example from a button or
 reed switch. Scheduled readings and retransmitted older readings do not fire it.
+
+LHT52 external probe temperature and **External probe** connectivity are
+disabled by default. Its readings do not
+include the battery voltage; the firmware version and battery voltage come from
+the port-5 status report the sensor sends after joining and every 12 hours.
 
 Relay and digital-output commands wait up to 30 seconds for acknowledgement.
 Their state changes when the device reports it. A timeout does not remove a
@@ -103,8 +109,7 @@ connection reports gateway metadata.
 Battery percentage uses LoRaWAN device-status reports when available. LDS02 and
 LWL02 otherwise estimate it from uplink voltage, following the
 [device profile decoders](https://github.com/BenAhrdt/LoRaWANDeviceProfiles/tree/main/DeviceProfiles/Dragino):
-2.1 V is 0% and 3.1 V is 100%, with values clamped to that range. LHT65, LHT65N, CPL03-LB, and LDDS75 battery
-percentage remains unknown until a LoRaWAN
+2.1 V is 0% and 3.1 V is 100%, with values clamped to that range. LHT65, LHT65N, LHT52, CPL03-LB, and LDDS75 batterypercentage remains unknown until a LoRaWAN
 device-status report supplies it.
 
 Readings remain unknown until an uplink or status report supplies them.

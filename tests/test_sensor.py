@@ -9,6 +9,7 @@ from dragino_lorawan import (
     CPL03LB,
     LDDS75,
     LDS02,
+    LHT52,
     LHT65,
     LHT65N,
     LT22222,
@@ -147,6 +148,77 @@ async def test_lht65n_sensors(
         entity_registry,
         device_registry,
     )
+
+
+@pytest.mark.parametrize("stack", LHT52.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lht52_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LHT52 sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LHT52,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lht52_status(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+) -> None:
+    """Read LHT52 status reports and external probe connectivity."""
+    mock_connection.emit(RemovedEvent(descriptor=descriptor))
+    brand, model = LHT52.identifiers["tts"]
+    descriptor = replace(descriptor, brand_id=brand, model_id=model)
+    mock_connection.emit(AddedEvent(descriptor=descriptor))
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    mock_connection.emit(
+        UplinkEvent(
+            descriptor=descriptor,
+            received_at=dt_util.utcnow(),
+            f_port=5,
+            data=bytes.fromhex("090100010b0b3a"),
+        )
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.garden_firmware_version").state == "1.0.0"
+    assert hass.states.get("sensor.garden_battery_voltage").state == "2.874"
+    assert hass.states.get("sensor.garden_temperature").state == "unknown"
+    probe = er.async_get(hass).async_get("binary_sensor.garden_external_probe")
+    assert probe.disabled_by is None
+    assert hass.states.get("binary_sensor.garden_external_probe").state == "unknown"
+    for payload, expected in (
+        ("08cd022008fc0161cd4edd", "on"),
+        ("08cd02207fff0161cd4edd", "off"),
+    ):
+        mock_connection.emit(
+            UplinkEvent(
+                descriptor=descriptor,
+                received_at=dt_util.utcnow(),
+                f_port=2,
+                data=bytes.fromhex(payload),
+            )
+        )
+        await hass.async_block_till_done()
+        state = hass.states.get("binary_sensor.garden_external_probe")
+        assert state.state == expected
+    await hass.config_entries.async_unload(config_entry.entry_id)
 
 
 @pytest.mark.parametrize("stack", LDS02.identifiers)

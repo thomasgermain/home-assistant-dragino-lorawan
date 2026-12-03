@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from dragino_lorawan import CPL03LB, LDDS75, LDS02, LWL02, DraginoDevice
+from dragino_lorawan import CPL03LB, LDDS75, LDS02, LHT52, LWL02, DraginoDevice
 
 from . import DraginoConfigEntry
 from .coordinator import DraginoCoordinator
@@ -87,6 +87,11 @@ async def async_setup_entry(
             async_add_entities(
                 ModelBinarySensor(coordinator, description)
                 for description in LDDS75_BINARY_SENSORS
+            )
+        elif isinstance(coordinator.data, LHT52):
+            async_add_entities(
+                ModelBinarySensor(coordinator, description)
+                for description in LHT52_BINARY_SENSORS
             )
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
@@ -214,5 +219,20 @@ LDDS75_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LDDS75], ...] = (
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: device.sensor_detected,
+    ),
+)
+
+LHT52_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LHT52], ...] = (
+    ModelBinarySensorDescription(
+        key="external_probe",
+        translation_key="external_probe",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: (
+            None
+            if device.external_sensor_disconnected is None
+            else not device.external_sensor_disconnected
+        ),
     ),
 )
