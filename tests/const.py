@@ -2,6 +2,7 @@
 
 from dragino_lorawan import (
     CPL03LB,
+    LDDS75,
     LDS02,
     LHT65,
     LHT65N,
@@ -16,6 +17,7 @@ MODELS: tuple[type[DraginoDevice], ...] = (
     LDS02,
     LWL02,
     CPL03LB,
+    LDDS75,
     LT22222,
 )
 CATALOG_MODELS = [(stack, model) for model in MODELS for stack in model.identifiers]

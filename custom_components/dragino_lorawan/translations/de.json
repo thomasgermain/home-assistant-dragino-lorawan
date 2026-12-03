@@ -40,6 +40,9 @@
       },
       "door_open_alarm": {
         "name": "Alarm bei offener Tür"
+      },
+      "ultrasonic_probe": {
+        "name": "Ultraschallsonde"
       }
     },
     "sensor": {
@@ -87,6 +90,9 @@
       "current": {
         "name": "Stromstärke {channel}"
       },
+      "distance": {
+        "name": "Entfernung"
+      },
       "digital_count": {
         "name": "Digitaler Zähler {channel}"
       },
@@ -132,6 +138,18 @@
       },
       "request_reset": {
         "name": "Zurücksetzen anfordern"
+      }
+    },
+    "event": {
+      "interrupt": {
+        "name": "Interrupt",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "triggered": "Ausgelöst"
+            }
+          }
+        }
       }
     },
     "number": {

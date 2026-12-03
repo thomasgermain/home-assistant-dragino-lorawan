@@ -18,6 +18,7 @@ type DraginoConfigEntry = ConfigEntry[DeviceManager[DraginoDevice, DraginoCoordi
 PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.EVENT,
     Platform.NUMBER,
     Platform.SENSOR,
     Platform.SWITCH,

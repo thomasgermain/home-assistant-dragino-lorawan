@@ -19,6 +19,7 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
+    UnitOfLength,
     UnitOfTemperature,
     UnitOfTime,
 )
@@ -28,6 +29,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from dragino_lorawan import (
     CPL03LB,
+    LDDS75,
     LDS02,
     LHT65,
     LHT65N,
@@ -106,7 +108,7 @@ async def async_setup_entry(
         async_add_entities(
             DeviceSensor(coordinator, description) for description in SIGNAL_SENSORS
         )
-        if isinstance(coordinator.data, (LHT65, LDS02, LWL02, CPL03LB)):
+        if isinstance(coordinator.data, (LHT65, LDS02, LWL02, CPL03LB, LDDS75)):
             async_add_entities(
                 [
                     DraginoBattery(
@@ -142,6 +144,10 @@ async def async_setup_entry(
             async_add_entities(
                 CPL03LBSensor(coordinator, description)
                 for description in CPL03LB_SENSORS
+            )
+        elif isinstance(coordinator.data, LDDS75):
+            async_add_entities(
+                ModelSensor(coordinator, description) for description in LDDS75_SENSORS
             )
         elif isinstance(coordinator.data, LT22222):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
@@ -345,6 +351,37 @@ LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
         translation_key="firmware_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: device.firmware_version,
+    ),
+)
+
+
+LDDS75_SENSORS: tuple[ModelSensorDescription[LDDS75], ...] = (
+    ModelSensorDescription(
+        key="distance",
+        translation_key="distance",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.MILLIMETERS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda device: device.distance,
+    ),
+    ModelSensorDescription(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: device.battery_voltage,
+    ),
+    ModelSensorDescription(
+        key="external_temperature",
+        translation_key="external_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: device.temperature,
     ),
 )
 

@@ -40,6 +40,9 @@
       },
       "door_open_alarm": {
         "name": "Door open alarm"
+      },
+      "ultrasonic_probe": {
+        "name": "Ultrasonic probe"
       }
     },
     "sensor": {
@@ -87,6 +90,9 @@
       "current": {
         "name": "Current {channel}"
       },
+      "distance": {
+        "name": "Distance"
+      },
       "digital_count": {
         "name": "Digital count {channel}"
       },
@@ -132,6 +138,18 @@
       },
       "request_reset": {
         "name": "Request reset"
+      }
+    },
+    "event": {
+      "interrupt": {
+        "name": "Interrupt",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "triggered": "Triggered"
+            }
+          }
+        }
       }
     },
     "number": {

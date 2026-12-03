@@ -1,0 +1,10 @@
+{
+  "model": "LDDS75",
+  "f_port": 2,
+  "payload": "0cf20aef0000e501",
+  "expected": {
+    "distance": 2799,
+    "battery_voltage": 3.314,
+    "external_temperature": 22.9
+  }
+}

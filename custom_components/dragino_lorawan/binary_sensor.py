@@ -10,11 +10,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.components.lorawan import LoRaWANEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from dragino_lorawan import CPL03LB, LDS02, LWL02, DraginoDevice
+from dragino_lorawan import CPL03LB, LDDS75, LDS02, LWL02, DraginoDevice
 
 from . import DraginoConfigEntry
 from .coordinator import DraginoCoordinator
@@ -81,6 +82,11 @@ async def async_setup_entry(
             async_add_entities(
                 CPL03LBBinarySensor(coordinator, description)
                 for description in CPL03LB_BINARY_SENSORS
+            )
+        elif isinstance(coordinator.data, LDDS75):
+            async_add_entities(
+                ModelBinarySensor(coordinator, description)
+                for description in LDDS75_BINARY_SENSORS
             )
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
@@ -171,3 +177,42 @@ class CPL03LBBinarySensor(LoRaWANEntity[CPL03LB], BinarySensorEntity):
     @override
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.device)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModelBinarySensorDescription[DeviceT: DraginoDevice](
+    BinarySensorEntityDescription
+):
+    """Describe a state supplied by one model."""
+
+    value_fn: Callable[[DeviceT], bool | None]
+
+
+class ModelBinarySensor[DeviceT: DraginoDevice](
+    LoRaWANEntity[DeviceT], BinarySensorEntity
+):
+    """Represent a model-specific state."""
+
+    coordinator: DraginoCoordinator
+    entity_description: ModelBinarySensorDescription[DeviceT]
+
+    @property
+    @override
+    def device_info(self) -> DeviceInfo:
+        return self.coordinator.device_info
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        return self.entity_description.value_fn(self.device)
+
+
+LDDS75_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LDDS75], ...] = (
+    ModelBinarySensorDescription(
+        key="ultrasonic_probe",
+        translation_key="ultrasonic_probe",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda device: device.sensor_detected,
+    ),
+)
