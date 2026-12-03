@@ -123,6 +123,15 @@
       "last_duration": {
         "name": "Dauer des letzten Ereignisses"
       },
+      "soil_moisture": {
+        "name": "Bodenfeuchtigkeit"
+      },
+      "soil_temperature": {
+        "name": "Bodentemperatur"
+      },
+      "soil_conductivity": {
+        "name": "Bodenleitfähigkeit"
+      },
       "snr": {
         "name": "Signal-Rausch-Verhältnis"
       }

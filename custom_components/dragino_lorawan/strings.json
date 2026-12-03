@@ -123,6 +123,15 @@
       "last_duration": {
         "name": "Last event duration"
       },
+      "soil_moisture": {
+        "name": "Soil moisture"
+      },
+      "soil_temperature": {
+        "name": "Soil temperature"
+      },
+      "soil_conductivity": {
+        "name": "Soil conductivity"
+      },
       "snr": {
         "name": "Signal-to-noise ratio"
       }

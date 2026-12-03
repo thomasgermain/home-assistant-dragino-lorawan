@@ -1,0 +1,12 @@
+{
+  "model": "LSE01",
+  "f_port": 2,
+  "payload": "0d1300d508f707a1004e10",
+  "expected": {
+    "soil_moisture": 22.95,
+    "soil_temperature": 19.53,
+    "soil_conductivity": 78,
+    "external_temperature": 21.3,
+    "battery_voltage": 3.347
+  }
+}

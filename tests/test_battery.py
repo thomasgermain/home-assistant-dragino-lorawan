@@ -9,6 +9,7 @@ from dragino_lorawan import (
     LDS02,
     LHT52,
     LHT65,
+    LSE01,
     LWL02,
 )
 from homeassistant.core import HomeAssistant
@@ -19,7 +20,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 
-@pytest.fixture(params=[LHT65, LDS02, LWL02, CPL03LB, LDDS75, LHT52])
+@pytest.fixture(params=[LHT65, LDS02, LWL02, CPL03LB, LDDS75, LHT52, LSE01])
 def descriptor(request) -> DeviceDescriptor:
     """Describe each battery-powered model."""
     brand, model = request.param.identifiers["tts"]
@@ -87,6 +88,7 @@ async def test_uplink_battery_fallback(
         "cpl03-lb": (5, "20011101ff0b45"),
         "ldds75": (2, "0cf20aef0000e501"),
         "lht52": (5, "090100010b0b3a"),
+        "lse01": (2, "0d1300d508f707a1004e10"),
     }[descriptor.model_id]
     mock_connection.emit(
         UplinkEvent(

@@ -12,6 +12,7 @@ from dragino_lorawan import (
     LHT52,
     LHT65,
     LHT65N,
+    LSE01,
     LT22222,
     LWL02,
     DraginoDevice,
@@ -315,6 +316,59 @@ async def test_ldds75_sensors(
         entity_registry,
         device_registry,
     )
+
+
+@pytest.mark.parametrize("stack", LSE01.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_lse01_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded LSE01 sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        LSE01,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.usefixtures("connection_entry")
+async def test_lse01_interrupt(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+) -> None:
+    """Fire the LSE01 interrupt event for an interrupt-triggered reading."""
+    mock_connection.emit(RemovedEvent(descriptor=descriptor))
+    brand, model = LSE01.identifiers["tts"]
+    descriptor = replace(descriptor, brand_id=brand, model_id=model)
+    mock_connection.emit(AddedEvent(descriptor=descriptor))
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("event.garden_interrupt").state == "unknown"
+    mock_connection.emit(
+        UplinkEvent(
+            descriptor=descriptor,
+            received_at=dt_util.utcnow(),
+            f_port=2,
+            data=bytes.fromhex("0d1300d508f707a1004e11"),
+        )
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("event.garden_interrupt")
+    assert state.attributes["event_type"] == "triggered"
+    await hass.config_entries.async_unload(config_entry.entry_id)
 
 
 @pytest.mark.parametrize("stack", LT22222.identifiers)

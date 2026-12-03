@@ -17,6 +17,7 @@ from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
+    UnitOfConductivity,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfLength,
@@ -34,6 +35,7 @@ from dragino_lorawan import (
     LHT52,
     LHT65,
     LHT65N,
+    LSE01,
     LT22222,
     LWL02,
     ContactDevice,
@@ -109,7 +111,9 @@ async def async_setup_entry(
         async_add_entities(
             DeviceSensor(coordinator, description) for description in SIGNAL_SENSORS
         )
-        if isinstance(coordinator.data, (LHT65, LDS02, LWL02, CPL03LB, LDDS75, LHT52)):
+        if isinstance(
+            coordinator.data, (LHT65, LDS02, LWL02, CPL03LB, LDDS75, LHT52, LSE01)
+        ):
             async_add_entities(
                 [
                     DraginoBattery(
@@ -153,6 +157,10 @@ async def async_setup_entry(
         elif isinstance(coordinator.data, LHT52):
             async_add_entities(
                 ModelSensor(coordinator, description) for description in LHT52_SENSORS
+            )
+        elif isinstance(coordinator.data, LSE01):
+            async_add_entities(
+                ModelSensor(coordinator, description) for description in LSE01_SENSORS
             )
         elif isinstance(coordinator.data, LT22222):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
@@ -432,6 +440,52 @@ LHT52_SENSORS: tuple[ModelSensorDescription[LHT52], ...] = (
         translation_key="firmware_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: device.firmware_version,
+    ),
+)
+
+LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
+    ModelSensorDescription(
+        key="soil_moisture",
+        translation_key="soil_moisture",
+        device_class=SensorDeviceClass.MOISTURE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda device: device.soil_moisture,
+    ),
+    ModelSensorDescription(
+        key="soil_temperature",
+        translation_key="soil_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda device: device.soil_temperature,
+    ),
+    ModelSensorDescription(
+        key="soil_conductivity",
+        translation_key="soil_conductivity",
+        device_class=SensorDeviceClass.CONDUCTIVITY,
+        native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda device: device.soil_conductivity,
+    ),
+    ModelSensorDescription(
+        key="external_temperature",
+        translation_key="external_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: device.external_temperature,
+    ),
+    ModelSensorDescription(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda device: device.battery_voltage,
     ),
 )
 
