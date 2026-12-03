@@ -19,6 +19,9 @@ uv run ruff format --check .
 ```
 
 The development environment pins Core and its test helpers to the same revision.
+Runtime requirements in the integration manifest must match the development
+dependency pins in `pyproject.toml`. CI checks both dependency and release versions
+with `python3 script/check_release_versions.py`.
 
 ## Tests
 
