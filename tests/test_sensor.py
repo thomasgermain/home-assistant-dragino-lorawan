@@ -13,7 +13,7 @@ from dragino_lorawan import (
     LHT65,
     LHT65N,
     LSE01,
-    LT22222,
+    LT22222L,
     LWL02,
     DraginoDevice,
 )
@@ -50,7 +50,9 @@ async def _test_device_sensors(
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """Replay one model payload through each official catalog identity."""
-    fixture = _load_sensor_fixture(model.__name__.lower())
+    fixture = _load_sensor_fixture(
+        "lt22222" if model is LT22222L else model.__name__.lower()
+    )
     assert fixture["model"] == model.__name__
     mock_connection.emit(RemovedEvent(descriptor=descriptor))
     descriptor = replace(
@@ -371,7 +373,7 @@ async def test_lse01_interrupt(
     await hass.config_entries.async_unload(config_entry.entry_id)
 
 
-@pytest.mark.parametrize("stack", LT22222.identifiers)
+@pytest.mark.parametrize("stack", LT22222L.identifiers)
 @pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
 async def test_lt22222_sensors(
     hass: HomeAssistant,
@@ -389,7 +391,7 @@ async def test_lt22222_sensors(
         mock_connection,
         descriptor,
         stack,
-        LT22222,
+        LT22222L,
         entity_registry,
         device_registry,
     )
@@ -427,7 +429,9 @@ async def test_optional_probes(
     """Disable optional LHT65 probes until the user enables them."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    for key in ("illuminance", "external_voltage", "external_count", "battery_voltage"):
-        entity = er.async_get(hass).async_get(f"sensor.garden_{key}")
+    registry = er.async_get(hass)
+    for key in ("illuminance", "external_voltage", "external_count"):
+        entity = registry.async_get(f"sensor.garden_{key}")
         assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registry.async_get("sensor.garden_battery_voltage").disabled_by is None
     await hass.config_entries.async_unload(config_entry.entry_id)

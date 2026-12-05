@@ -6,7 +6,7 @@ from dragino_lorawan import (
     CPL03LB,
     LDS02,
     LHT65,
-    LT22222,
+    LT22222L,
     LWL02,
 )
 from homeassistant.core import HomeAssistant
@@ -20,7 +20,7 @@ RSSI = "sensor.garden_signal_strength"
 SNR = "sensor.garden_signal_to_noise_ratio"
 
 
-@pytest.fixture(params=[LT22222, LHT65, LDS02, LWL02, CPL03LB])
+@pytest.fixture(params=[LT22222L, LHT65, LDS02, LWL02, CPL03LB])
 def descriptor(request) -> DeviceDescriptor:
     """Describe each supported model."""
     brand, model = request.param.identifiers["tts"]
@@ -107,7 +107,7 @@ async def test_signal_quality(
     await hass.config_entries.async_unload(config_entry.entry_id)
 
 
-@pytest.mark.parametrize("descriptor", [LT22222], indirect=True)
+@pytest.mark.parametrize("descriptor", [LT22222L], indirect=True)
 @pytest.mark.usefixtures("connection_entry")
 async def test_signal_quality_disabled_by_default(
     hass: HomeAssistant, config_entry: MockConfigEntry

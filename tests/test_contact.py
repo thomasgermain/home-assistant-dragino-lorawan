@@ -126,7 +126,7 @@ async def test_contact_entities(
         )
     )
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.garden_event_count").state == "unknown"
+    assert hass.states.get("sensor.garden_event_count").state == "unavailable"
     assert hass.states.get(binary).state == "on"
     mock_connection.emit(RemovedEvent(descriptor=descriptor))
     await hass.async_block_till_done()
@@ -138,15 +138,26 @@ async def test_contact_entities(
 async def test_diagnostic_defaults(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
+    model: type[LDS02 | LWL02],
 ) -> None:
     """Keep battery enabled and optional diagnostics disabled."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     registry = er.async_get(hass)
+    combined_only = "moisture" if model is LDS02 else "door"
+    for entity_id in (
+        "sensor.garden_work_mode",
+        f"binary_sensor.garden_{combined_only}",
+    ):
+        entity = registry.async_get(entity_id)
+        assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
     battery = registry.async_get("sensor.garden_battery")
     assert battery.disabled_by is None
     assert battery.entity_category is er.EntityCategory.DIAGNOSTIC
-    for name in ("battery_voltage", "event_count", "last_event_duration"):
+    voltage = registry.async_get("sensor.garden_battery_voltage")
+    assert voltage.entity_category is er.EntityCategory.DIAGNOSTIC
+    assert voltage.disabled_by is None
+    for name in ("event_count", "last_event_duration"):
         entity_id = f"sensor.garden_{name}"
         entity = registry.async_get(entity_id)
         assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION

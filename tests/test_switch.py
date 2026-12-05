@@ -4,7 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-from dragino_lorawan import LT22222
+from dragino_lorawan import LT22222L
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -24,7 +24,7 @@ from pytest_homeassistant.common import MockConfigEntry
 @pytest.fixture
 def descriptor() -> DeviceDescriptor:
     """Describe an LT-22222-L on ChirpStack."""
-    brand_id, model_id = LT22222.identifiers["chirpstack"]
+    brand_id, model_id = LT22222L.identifiers["chirpstack"]
     return DeviceDescriptor(
         network_id="network",
         dev_eui="0201010101010101",
@@ -134,7 +134,7 @@ async def test_timeout(hass: HomeAssistant) -> None:
     """Stop waiting when no acknowledgement arrives."""
     with (
         patch(
-            "custom_components.dragino_lorawan.switch.timeout",
+            "custom_components.dragino_lorawan.model_entities.timeout",
             return_value=asyncio.timeout(0),
         ),
         pytest.raises(HomeAssistantError, match="Timed out"),

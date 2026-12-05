@@ -3,6 +3,7 @@
 from asyncio import Event, timeout
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from itertools import permutations
 from unittest.mock import patch
 
 from dragino_lorawan import CPL03LB
@@ -88,7 +89,7 @@ async def test_entities(
         er.async_get(hass), config_entry.entry_id
     )
     for entity in entities:
-        assert hass.states.get(entity.entity_id).state == "unknown"
+        assert hass.states.get(entity.entity_id).state in ("unknown", "unavailable")
         assert entity.unique_id.startswith(f"network:{descriptor.dev_eui}:")
     contact = er.async_get(hass).async_get("binary_sensor.garden_opening")
     assert contact.unique_id == f"network:{descriptor.dev_eui}:contact_open"
@@ -109,8 +110,8 @@ async def test_entities(
         "sensor.garden_pulse_count": "2",
         "sensor.garden_last_event_duration": "60",
         "sensor.garden_work_mode": "cpl01",
-        "sensor.garden_pa8_pulse_count": "unknown",
-        "binary_sensor.garden_pa8_contact": "unknown",
+        "sensor.garden_pa8_pulse_count": "unavailable",
+        "binary_sensor.garden_pa8_contact": "unavailable",
     }.items():
         assert hass.states.get(entity_id).state == expected
     assert (
@@ -139,9 +140,9 @@ async def test_entities(
     await hass.async_block_till_done()
     assert hass.states.get("sensor.garden_work_mode").state == "cpl03"
     for name in ("pulse_count", "last_event_duration"):
-        assert hass.states.get(f"sensor.garden_{name}").state == "unknown"
-    assert hass.states.get("binary_sensor.garden_opening").state == "unknown"
-    assert hass.states.get("binary_sensor.garden_contact_alarm").state == "unknown"
+        assert hass.states.get(f"sensor.garden_{name}").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_opening").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_contact_alarm").state == "unavailable"
     assert hass.states.get("sensor.garden_pa8_pulse_count").state == "8388608"
     assert hass.states.get("sensor.garden_pa4_pulse_count").state == "16777215"
     assert hass.states.get("sensor.garden_pb15_pulse_count").state == "66051"
@@ -158,7 +159,8 @@ async def test_entities(
     )
     await hass.async_block_till_done()
     assert hass.states.get("sensor.garden_work_mode").state == "interrupt"
-    assert hass.states.get("sensor.garden_pa8_pulse_count").state == "unknown"
+    assert hass.states.get("sensor.garden_pa8_pulse_count").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_opening").state == "unavailable"
     for pin, expected in (("pa8", "off"), ("pa4", "on"), ("pb15", "off")):
         assert hass.states.get(f"binary_sensor.garden_{pin}_contact").state == expected
     metadata = next(
@@ -188,8 +190,10 @@ async def test_defaults_and_removal(
     battery = registry.async_get("sensor.garden_battery")
     assert battery.disabled_by is None
     assert battery.entity_category is er.EntityCategory.DIAGNOSTIC
+    voltage = registry.async_get("sensor.garden_battery_voltage")
+    assert voltage.disabled_by is None
+    assert voltage.entity_category is er.EntityCategory.DIAGNOSTIC
     for key in (
-        "battery_voltage",
         "last_event_duration",
         "pulse_count",
         "pa8_pulse_count",
@@ -304,7 +308,7 @@ async def test_request_deadline(
     with (
         patch.object(mock_connection, "async_send_downlink", side_effect=stalled_send),
         patch(
-            "custom_components.dragino_lorawan.button.timeout",
+            "custom_components.dragino_lorawan.model_entities.timeout",
             return_value=timeout(0),
         ) as deadline,
         pytest.raises(HomeAssistantError, match="Timed out queueing"),
@@ -317,3 +321,71 @@ async def test_request_deadline(
         )
     deadline.assert_called_once_with(30)
     await hass.config_entries.async_unload(config_entry.entry_id)
+
+
+LIVE_MODES = {
+    "cpl01": (2, "0300000200003c00000000", "pulse_count", "2"),
+    "cpl03": (6, "3f800000ffffff01020305", "pa8_count", "8388608"),
+    "interrupt": (7, "1900000000000000000000", "pa4_open", "on"),
+    "people": (8, "0000000100000200000000", "pa8_to_pa4_count", "1"),
+}
+
+
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+@pytest.mark.parametrize(("old_mode", "new_mode"), permutations(LIVE_MODES, 2))
+async def test_all_mode_transitions(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    descriptor: DeviceDescriptor,
+    mock_connection: MockConnection,
+    old_mode: str,
+    new_mode: str,
+) -> None:
+    """All twelve live transitions clear incompatible entities, not configuration."""
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+
+    def entity_id(key: str) -> str:
+        domain = "binary_sensor" if key.endswith("_open") else "sensor"
+        return registry.async_get_entity_id(
+            domain, DOMAIN, f"network:{descriptor.dev_eui}:{key}"
+        )
+
+    at = datetime.now(UTC)
+    for index, mode in enumerate((old_mode, new_mode)):
+        port, payload, key, expected = LIVE_MODES[mode]
+        mock_connection.emit(
+            UplinkEvent(
+                descriptor=descriptor,
+                received_at=at + timedelta(seconds=index),
+                f_port=port,
+                data=bytes.fromhex(payload),
+            )
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id("work_mode")).state == mode
+        assert hass.states.get(entity_id(key)).state == expected
+    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unavailable"
+
+    # A newer diagnostic and a delayed old measurement cannot restore the old mode.
+    mock_connection.emit(
+        UplinkEvent(
+            descriptor=descriptor,
+            received_at=at + timedelta(seconds=3),
+            f_port=5,
+            data=bytes.fromhex("20011301ff0b45"),
+        )
+    )
+    port, payload, *_ = LIVE_MODES[old_mode]
+    mock_connection.emit(
+        UplinkEvent(
+            descriptor=descriptor,
+            received_at=at,
+            f_port=port,
+            data=bytes.fromhex(payload),
+        )
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id("work_mode")).state == new_mode
+    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unavailable"

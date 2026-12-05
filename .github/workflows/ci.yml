@@ -39,6 +39,7 @@ jobs:
           cd .core
           ../.venv/bin/python -m script.translations develop --integration sensor
       - run: uv run --no-sync python script/prepare_tests.py
+      - run: uv run --no-sync python script/sync_catalog_translations.py --check
       - run: uv run --no-sync pytest --disable-socket --allow-unix-socket --cov=custom_components --cov-report=term-missing
       - run: uv run --no-sync ruff check custom_components tests script
       - run: uv run --no-sync ruff format --check custom_components tests script

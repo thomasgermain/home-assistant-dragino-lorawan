@@ -58,16 +58,23 @@ async def setup_device(
             "reporting_interval",
             {"value": 900},
             "01000384",
-            "900.0",
+            "unknown",
         ),
-        ("number", "set_value", "reporting_interval", {"value": 1}, "01000001", "1.0"),
+        (
+            "number",
+            "set_value",
+            "reporting_interval",
+            {"value": 1},
+            "01000001",
+            "unknown",
+        ),
         (
             "number",
             "set_value",
             "reporting_interval",
             {"value": 16777215},
             "01ffffff",
-            "16777215.0",
+            "unknown",
         ),
         ("button", "press", "request_reset", {}, "a601", "unknown"),
     ],
@@ -140,7 +147,7 @@ async def test_queue_failure(
     """A rejected request leaves the interval unset."""
     with (
         patch.object(mock_connection, "async_send_downlink", side_effect=error),
-        pytest.raises(HomeAssistantError, match="Unable to send"),
+        pytest.raises(HomeAssistantError) as raised,
     ):
         await hass.services.async_call(
             platform,
@@ -148,6 +155,9 @@ async def test_queue_failure(
             {"entity_id": f"{platform}.garden_{entity}", **data},
             blocking=True,
         )
+    assert raised.value.translation_key == (
+        "command_queue_timeout" if isinstance(error, TimeoutError) else "command_failed"
+    )
     assert hass.states.get("number.garden_reporting_interval").state == "unknown"
 
 

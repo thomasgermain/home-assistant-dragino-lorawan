@@ -1,0 +1,261 @@
+cpl03lb_set_mod2_trigger:
+  name: Set CPL03-LB MOD2 trigger
+  description: >-
+    Set one MOD2 input edge and debounce delay together. Requires observed MOD2
+    and firmware 1.1.3 or newer. The device does not report the delay back.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    channel:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 3
+          step: 1
+          mode: box
+    rising:
+      required: true
+      selector:
+        boolean:
+    delay_milliseconds:
+      name: Delay
+      description: Input qualification/debounce delay in milliseconds.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          unit_of_measurement: ms
+          mode: box
+
+cpl03lb_set_report_on_change:
+  name: Set CPL03-LB report-on-change
+  description: >-
+    Set the MOD2 report-on-change flag and all three thresholds atomically.
+    Requires observed MOD2 and firmware 1.1.1 or newer. Thresholds are not
+    reported back by the device.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    enabled:
+      required: true
+      selector:
+        boolean:
+    pa8_threshold:
+      name: PA8 threshold
+      description: PA8 count increment threshold.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    pa4_threshold:
+      name: PA4 threshold
+      description: PA4 count increment threshold.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    pb15_threshold:
+      name: PB15 threshold
+      description: PB15 count increment threshold.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+
+lt22222l_set_input_trigger:
+  name: Set LT-22222-L input trigger
+  description: >-
+    Set input channel, edge and minimum signal duration together. Edge 2
+    (both) is supported only in mode 1; the library validates the observed mode.
+    Trigger settings are not reported back.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    channel:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 2
+          step: 1
+          mode: box
+    edge:
+      required: true
+      selector:
+        select:
+          options:
+            - falling
+            - rising
+            - both
+    duration_milliseconds:
+      name: Minimum signal duration
+      description: Qualification duration in milliseconds.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          unit_of_measurement: ms
+          mode: box
+
+lt22222l_set_analog_trigger_limits:
+  name: Set LT-22222-L analog trigger limits
+  description: >-
+    Set measurement units and all four low/high thresholds atomically. Limits
+    are not reported back; zero disables that limit.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    current:
+      name: Current measurement
+      description: Select current (microamperes) or voltage (millivolts).
+      required: true
+      selector:
+        boolean:
+    low1:
+      name: Low limit 1
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    high1:
+      name: High limit 1
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    low2:
+      name: Low limit 2
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    high2:
+      name: High limit 2
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+
+lt22222l_set_digital_output_timed:
+  name: Set LT-22222-L timed digital output
+  description: >-
+    Set one digital output, its revert/invert behavior and duration together.
+    Durations above 65535 ms require firmware support; the library validates it.
+    Output commands are not confirmed by an automatic state update.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    channel:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 2
+          step: 1
+          mode: box
+    "on":
+      required: true
+      selector:
+        boolean:
+    revert:
+      name: Revert after duration
+      description: Revert to the prior state when enabled; otherwise invert the state.
+      required: true
+      selector:
+        boolean:
+    milliseconds:
+      name: Duration
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 4294967295
+          step: 1
+          unit_of_measurement: ms
+          mode: box
+
+lt22222l_set_relays_timed:
+  name: Set LT-22222-L timed relays
+  description: >-
+    Set both relay states, their shared revert/invert behavior and duration
+    together. Durations above 65535 ms require firmware support; the library
+    validates it. Output commands are not confirmed by an automatic state update.
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            integration: dragino_lorawan
+    relay1:
+      name: Relay 1 on
+      required: true
+      selector:
+        boolean:
+    relay2:
+      name: Relay 2 on
+      required: true
+      selector:
+        boolean:
+    revert:
+      name: Revert after duration
+      description: Revert to prior states when enabled; otherwise invert both states.
+      required: true
+      selector:
+        boolean:
+    milliseconds:
+      name: Duration
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 4294967295
+          step: 1
+          unit_of_measurement: ms
+          mode: box

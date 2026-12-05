@@ -29,7 +29,7 @@ def descriptor() -> DeviceDescriptor:
     )
 
 
-@pytest.mark.usefixtures("connection_entry")
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
 async def test_probe_and_interrupt(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

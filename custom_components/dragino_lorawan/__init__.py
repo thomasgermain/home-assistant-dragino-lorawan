@@ -10,6 +10,7 @@ from lorawan_connection import ConnectionUnavailable
 
 from dragino_lorawan import DraginoDevice, DraginoDevices
 
+from .actions import async_register_actions
 from .const import DOMAIN
 from .coordinator import DraginoCoordinator
 
@@ -21,6 +22,7 @@ PLATFORMS = [
     Platform.EVENT,
     Platform.NUMBER,
     Platform.SENSOR,
+    Platform.SELECT,
     Platform.SWITCH,
 ]
 
@@ -39,6 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DraginoConfigEntry) -> N
     except ConnectionUnavailable as err:
         raise ConfigEntryNotReady(str(err)) from err
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(async_register_actions(hass, manager, entry.entry_id))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DraginoConfigEntry) -> None:

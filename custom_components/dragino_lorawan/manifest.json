@@ -29,7 +29,7 @@
     ]
   ],
   "requirements": [
-    "dragino-lorawan==0.2.0"
+    "dragino-lorawan==0.3.0"
   ],
   "single_config_entry": true,
   "version": "0.5.1"
