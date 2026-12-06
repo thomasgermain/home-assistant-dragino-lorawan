@@ -1,76 +1,82 @@
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tomfrenzel&repository=home-assistant-dragino-lorawan&category=integration)
-
 # Dragino LoRaWAN
 
-Connect Dragino sensors and I/O controllers to Home Assistant through LoRaWAN.
-Requires **Home Assistant 2026.11.0b0 or newer**.
+<!-- ha-marketplace:exclude-start -->
+[![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tomfrenzel&repository=home-assistant-dragino-lorawan&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
+Connect Dragino sensors and I/O controllers to Home Assistant through LoRaWAN.
+Requires **Home Assistant 2026.11 or newer** and a configured LoRaWAN connection
+([ChirpStack](https://www.chirpstack.io/) or The Things Network / The Things Stack).
+
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-1. Download the integration using the HACS link above and restart Home Assistant.
-2. Configure a supported LoRaWAN connection (see the device table below).
-3. Register your device on the network server using its official catalog profile.
-4. Open **Settings > Devices & services** and configure the discovered **Dragino**
-   integration, or select it under **Add integration**.
+Use the button above to open this repository in the Marketplace, install it and
+restart Home Assistant.
 
-For manual installation, copy `custom_components/dragino_lorawan` into your
-Home Assistant `config/custom_components` directory and restart.
+To install manually, copy `custom_components/dragino_lorawan` into your
+`config/custom_components` directory and restart.
+<!-- ha-marketplace:exclude-end -->
 
-One integration entry handles supported devices across all configured LoRaWAN
-connections. Devices are matched by catalog identity; renaming a custom profile
-to a supported model does not make it discoverable. The connection's API key
-needs downlink write permission to send commands.
+## Setup
+
+1. Add your device to the network server using its official Dragino profile from
+   the network server's device catalog. Devices are matched by that profile; a
+   custom profile is not recognized.
+2. Make sure the LoRaWAN connection's API key can send downlinks. Without this,
+   readings work but commands fail.
+3. Go to **Settings > Devices & services** and configure the discovered **Dragino**
+   integration, or add it with the button below.
+
+[![Add Dragino LoRaWAN](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dragino_lorawan)
+
+A single entry covers every supported device on all your LoRaWAN connections.
 
 ## Supported devices
 
-Each guide lists measurements, configuration controls, actions, defaults and
-firmware/mode limitations. TTN/TTS means The Things Network / The Things Stack.
+Each guide lists the entities, controls, defaults and limitations of that model.
+TTN/TTS means The Things Network / The Things Stack.
 
-| Device guide | Connections |
+| Device | Connections |
 | --- | --- |
-| [CPL03-LB](docs/devices/cpl03lb.md) | ChirpStack, TTN/TTS |
-| [LDDS75](docs/devices/ldds75.md) | ChirpStack, TTN/TTS |
-| [LDS02](docs/devices/lds02.md) | ChirpStack, TTN/TTS |
-| [LHT52](docs/devices/lht52.md) | TTN/TTS |
-| [LHT65](docs/devices/lht65.md) | TTN/TTS |
-| [LHT65N](docs/devices/lht65n.md) | ChirpStack |
-| [LSE01](docs/devices/lse01.md) | TTN/TTS |
-| [LT-22222-L](docs/devices/lt22222l.md) | ChirpStack, TTN/TTS |
-| [LWL02](docs/devices/lwl02.md) | ChirpStack, TTN/TTS |
+| [CPL03-LB](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/cpl03lb.md) | ChirpStack, TTN/TTS |
+| [LDDS75](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/ldds75.md) | ChirpStack, TTN/TTS |
+| [LDS02](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lds02.md) | ChirpStack, TTN/TTS |
+| [LHT52](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lht52.md) | TTN/TTS |
+| [LHT65](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lht65.md) | TTN/TTS |
+| [LHT65N](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lht65n.md) | ChirpStack |
+| [LSE01](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lse01.md) | TTN/TTS |
+| [LT-22222-L](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lt22222l.md) | ChirpStack, TTN/TTS |
+| [LWL02](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lwl02.md) | ChirpStack, TTN/TTS |
 
-## Readings and commands
+Decoding and commands are tested against vendor payload examples but have not
+been validated on live hardware. Please report any problems.
 
-- Readings stay **unknown** until reported. Mode-dependent readings become
-  **unavailable** when the observed mode excludes them; their entity IDs remain
-  stable. Controls requiring mode or firmware evidence are unavailable until
-  their applicability is established.
-- Configuration numbers, switches and selects show **reported state only**.
-  Write-only settings stay unknown. `last_requested` persists unverified local
-  intent across reloads/restarts; `readback` is `reported` or `write_only`, and
-  `request_is_confirmation` is always `false`.
-- Commands require explicit user or automation actions. Queue submission,
-  transmission and acknowledgement do not confirm application. Queue waits are
-  bounded to 30 seconds; ordinary relay/output commands wait up to 30 seconds for
-  acknowledgement. A timeout does not remove a command already queued on the
-  network server. Class A devices receive downlinks after a subsequent uplink.
-- Optional probes and diagnostics may be disabled by default; enable them in
-  entity settings as described in the device guide. Existing registry entries
-  retain their enabled/disabled state.
-- All models have disabled-by-default **Signal strength** (RSSI) and
-  **Signal-to-noise ratio** (SNR) diagnostics, using the strongest gateway
-  reception of the latest uplink when gateway metadata is available.
-- Battery percentage uses LoRaWAN device-status reports when available. LDS02
-  and LWL02 otherwise estimate it from voltage; other battery-powered models
-  keep it unknown. Battery voltage is a separate reading.
+## How it works
 
-## Development and support
+- **Readings** are *unknown* until the device reports them. Readings that do not
+  apply to the device's current mode are *unavailable*.
+- **Controls** (numbers, switches, selects, buttons and actions) send a downlink.
+  Class A devices receive it only after their next uplink. A sent command is not
+  confirmation that it was applied: controls show the value the device last
+  reported, and settings a device never reports back stay *unknown*.
+- **Command timeouts:** if the network server does not accept a command within
+  30 seconds, the action fails. A command that timed out may still be delivered
+  later. The LT-22222-L relay and digital-output switches wait up to 30 seconds
+  for the device to acknowledge the command.
+- **Diagnostics:** many diagnostic entities are disabled by default; enable them
+  in the entity settings. This includes **Signal strength** (RSSI) and
+  **Signal-to-noise ratio** (SNR), which every device has and which use the
+  strongest gateway reception of the latest uplink.
+- **Battery:** *Battery voltage* is a separate reading. The *Battery* percentage
+  comes from LoRaWAN device-status reports (all models except the LT-22222-L). The
+  LDS02 and LWL02 estimate it from the voltage (2.1 V is 0 %, 3.1 V is 100 %)
+  until a report arrives.
 
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for development, tests and releases.
-Device decoding and commands use the published
-[`dragino-lorawan`](https://github.com/tomfrenzel/dragino-lorawan) library;
-protocol vectors are tested, but these device catalogs have not been validated
-on live hardware.
+## Support
 
-Originally a proof of concept by Balloob (@balloob), this integration is now
-maintained by [tomfrenzel](https://github.com/tomfrenzel/home-assistant-dragino-lorawan).
-Please submit issues and pull requests to this repository.
+Report bugs and request features in the
+[issue tracker](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/issues).
+To contribute, see [CONTRIBUTING.md](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/.github/CONTRIBUTING.md).
+
+Based on a proof of concept by [Balloob](https://github.com/balloob).

@@ -1,97 +1,82 @@
-# CPL03-LB Home Assistant entities
+# CPL03-LB
 
-[Setup and shared behavior](../../README.md) |
-[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/cpl03-lb.md)
+Contact and pulse counter with up to three inputs. Works with ChirpStack and
+TTN/TTS. For setup and general behavior, see the [README](../../README.md).
 
-## Modes and defaults
+## Work modes
 
-| Reported mode | Uplink port | Measurements |
+| Mode | Name | Use |
 | --- | --- | --- |
-| `cpl01` (MOD1) | 2 | Single contact, alarm, pulse count and last event duration in seconds |
-| `cpl03` (MOD2) | 6 | PA8, PA4 and PB15 pulse counts |
-| `interrupt` (MOD3) | 7 | Three contact levels and separate trigger flags |
-| `people` (MOD4) | 8 | Two directional counts, not occupancy |
+| MOD1 | `cpl01` | One dry contact: state, alarm, pulse count and open/closed duration. |
+| MOD2 | `cpl03` | Three pulse counters (PA8, PA4, PB15). |
+| MOD3 | `interrupt` | Three contact inputs (PA8, PA4, PB15). |
+| MOD4 | `people` | Directional counts between two sensors (PA8 to PA4 and back). This counts crossings, not occupancy. |
 
-Contact/alarm entities, directional counts, battery percentage/voltage, work mode,
-firmware and request buttons are enabled by default. Other diagnostic sensors
-are disabled. Configuration controls are enabled but may require reported mode,
-firmware or configuration. Counts use cumulative statistics only when
-`counts_are_cumulative` is true (`CMOD=SUM`), not for interval counts (`CMOD=PART`).
-Battery percentage requires a LoRaWAN device-status report; voltage comes from
-the port-5 reply.
-In single-contact mode, last event duration measures the open or closed period
-selected by the trigger configuration.
+The current mode is shown by **Work mode**. Entities that do not apply to the
+current mode are unavailable. You can switch between MOD1 and MOD2 with **Input
+mode**; the other modes are set on the device.
 
-## Reported-property inventory
+## Entities
 
-| Public library properties | Home Assistant representation |
+Enabled by default:
+
+| Entity | Notes |
 | --- | --- |
-| `work_mode`, `firmware_version`, `battery_voltage` | Existing sensors; not duplicated |
-| `contact_open`, `alarm`, `pa8_open`, `pa4_open`, `pb15_open` | Existing binary sensors; not duplicated |
-| `pulse_count`, `last_duration`, `pa8_count`, `pa4_count`, `pb15_count` | Existing sensors; duration is seconds |
-| `pa8_to_pa4_count`, `pa4_to_pa8_count` | Directional sensors, not occupancy; cumulative statistics only when `counts_are_cumulative` is explicitly true |
-| `counts_are_cumulative` | Diagnostic binary sensor and reported `cumulative_counting` switch |
-| `tdc_interval` | Diagnostic periodic-report binary sensor; not an interval duration |
-| `calculate_flag`, `trigger1_mode`, `roc_flags`, `roc_byte` | Raw diagnostic sensors; no invented calculation meaning or ROC polarity |
-| `interrupt_reserved_hex` | Diagnostic uninterpreted trailing bytes |
-| `pa8_triggered`, `pa4_triggered`, `pb15_triggered` | Diagnostic binary sensors, separate from electrical levels |
-| `device_time_seconds` | Raw seconds sensor, including zero for an unset clock; no timestamp accuracy assumption |
-| `sensor_model`, `frequency_band`, `sub_band` | Raw diagnostic identifier sensors; sub-band sentinel remains unknown |
-| `supports_interrupt_mode`, `supports_report_on_change`, `supports_people_counting` | Three-state diagnostic firmware capability hints, not hardware certification |
-| `reporting_interval_seconds` | Reported `reporting_interval` number, seconds |
-| `event_reporting_disabled` | Inverse reported `event_reporting` switch; unknown stays unknown |
-| `timeout_alarm_seconds`, `timeout_alarm_monitored_open` | Reported timeout number and read-only monitored-open diagnostic binary sensor |
-| `timeout_alarm_enabled` | Diagnostic binary sensor indicating a nonzero reported timeout, not alarm occurrence |
-| `timeout_alarm_repeat_interval_minutes` | Reported `timeout_alarm_repeat_interval` number, minutes |
-| `pa8_trigger_selector`, `pa4_trigger_selector`, `pb15_trigger_selector` | Raw diagnostic selector sensors; conflicting protocol descriptions are not interpreted |
-| Inherited `battery_level`, `rssi`, `snr` | Shared battery/signal entities; battery percentage is not estimated from CPL voltage |
-| Inherited identity, descriptor, values, metadata, lifecycle/listener and transport properties | Integration infrastructure, not additional measurements |
-| `value_received_at(name)`, `metadata_received_at(name)` | Library freshness bookkeeping, not command confirmation or device measurement time; no separate entities |
+| Opening, Contact alarm | MOD1. |
+| PA8 contact, PA4 contact, PB15 contact | MOD3. |
+| PA8 to PA4 count, PA4 to PA8 count | MOD4. |
+| Work mode, Firmware version, Battery voltage | |
 
-Unknown readings remain unknown. Once a live work mode is observed, readings
-that mode does not supply (for example the MOD1 contact, alarm and pulse count
-in MOD3, or the PA8/PA4/PB15 counters outside MOD2) are unavailable rather than
-unknown. Entities stay registered so history and entity IDs survive mode
-changes. Mode changes clear unrelated measurements through the library. Counter
-reset and rollover are not silently corrected.
+Disabled by default:
 
-## Public application-command inventory
-
-All commands enqueue unconfirmed on FPort 2. Completion, TX and ACK are not
-application confirmation. Library validation and pending-mode errors surface
-to Home Assistant; an observed old mode does not bypass a pending transition.
-
-| Library command | Entity / bounds / limitation |
+| Entity | Notes |
 | --- | --- |
-| `async_request_device_status()` | `request_device_status` button; queues `26 01`, with firmware and voltage returned on FPort 5, not battery percentage |
-| `async_request_configuration()` | `request_configuration` diagnostic button; requests the FPort 4 readback subset |
-| `async_set_work_mode(mode)` | `input_mode` select with only `cpl01`/`cpl03` choices mapped to 1/2; observed MOD3/MOD4 remain in the work-mode sensor, not selectable |
-| `async_set_reporting_interval(seconds)` | `reporting_interval`, 1..16777215 seconds; FPort 4 readback only |
-| `async_set_power_output_duration(milliseconds)` | Write-only `power_output_duration`, 0..65535 ms; changes external 5 V power |
-| `async_set_random_time_offset(seconds)` | Write-only `random_time_offset`, 0..255 seconds; unavailable without recognized firmware >=1.1.4 |
-| `async_set_event_reporting(enabled)` | `event_reporting` switch, observed MOD1 only |
-| `async_set_timeout_alarm(monitored_open, seconds)` | `timeout_alarm_seconds` number, 0..65535 seconds; MOD1 and authoritative reported monitored-state selector are required. The number preserves that selector; changing it is not exposed |
-| `async_set_timeout_alarm_repeat_interval(minutes)` | `timeout_alarm_repeat_interval`, 0..255 minutes, MOD1 only; zero disables repetition, not the timeout |
-| `async_set_count_mode(cumulative)` | `cumulative_counting` switch, observed MOD1/MOD2 only |
-| `async_set_calculate_flag(flag)` | `set_calculate_flag` number, 0..7, observed MOD2 only |
-| `async_set_count(channel, count)` | `set_pa8_count`, `set_pa4_count`, `set_pb15_count` numbers, 0..16777215; fixed channels 1/2/3, respectively. Channel 1 reads the single contact count in MOD1 and PA8 in MOD2; channels 2/3 require MOD2 |
-| `async_clear_counts()` | Explicit `clear_counts` button, MOD1/MOD2 only; no automatic reset |
-| `async_set_time_sync(enabled)` | Write-only `time_sync` switch; no inference from the device clock |
-| `async_set_mod2_trigger(channel, rising, delay_milliseconds)` | `dragino_lorawan.cpl03lb_set_mod2_trigger` action supplies channel, edge and debounce delay together; observed MOD2 and firmware >=1.1.3 required. Edge/delay are not reported back |
-| `async_set_report_on_change(enabled, pa8_threshold, pa4_threshold, pb15_threshold)` | `dragino_lorawan.cpl03lb_set_report_on_change` action supplies enable state and all three thresholds atomically; observed MOD2 and firmware >=1.1.1 required. Thresholds remain write-only and raw ROC flags retain disputed polarity |
-| Inherited `async_send_downlink(...)` and lifecycle/listener methods | Infrastructure only, no arbitrary-command entity |
+| Pulse count, Last event duration | MOD1. The duration is in seconds and is the open or closed period chosen by the trigger configuration. |
+| PA8 pulse count, PA4 pulse count, PB15 pulse count | MOD2. |
+| PA8 triggered, PA4 triggered, PB15 triggered | MOD3. |
+| Counts are cumulative, Periodic report | Diagnostics. |
+| Timeout alarm configured, Timeout monitors open contact | Diagnostics. Filled in after **Request configuration**. |
+| Device time seconds, Calculation flag, Trigger 1 mode, Report on change flags, Report on change byte, PA8 trigger selector, PA4 trigger selector, PB15 trigger selector, Interrupt reserved bytes | Raw diagnostics. |
+| Sensor model identifier, Frequency band identifier, Sub-band identifier | Diagnostics. |
+| Interrupt mode firmware support, Report on change firmware support, People counting firmware support | Diagnostics. |
 
-The timeout number preserves the **last reported** monitored-state selector;
-queued requests are never used as companion readback. A zero timeout explicitly
-disables it. The selector is read-only: separate duration/selector controls
-could overwrite each other's pending changes using old readback. Changing both
-requires an explicit atomic multiargument UI, not independent widgets. No
-selector write or default selector is inferred.
+Counts are not corrected for resets or rollover. They are treated as cumulative
+statistics only when **Counts are cumulative** is on.
 
-Controls with reported readback retain it until a new authoritative uplink.
-Write-only controls remain unknown after success and carry `last_requested`,
-`readback="write_only"` and `request_is_confirmation=false` attributes.
-No history, MOD4 writes, people-count delay, LBT, ambiguous trigger encodings,
-time-zone/timestamp writes, radio configuration, credentials, factory reset
-or firmware flashing are exposed. See the library protocol reference for
-the conflicting/absent wire evidence.
+*Battery* (percentage) needs a LoRaWAN device-status report from the device.
+
+## Controls
+
+Enabled by default (each is available only in the listed modes, and only when the
+device or firmware supports it):
+
+| Entity | Notes |
+| --- | --- |
+| Reporting interval | 1–16777215 s. |
+| 5 V output duration | 0–65535 ms. Not reported back. |
+| Random time offset | 0–255 s. Needs firmware 1.1.4 or newer. |
+| Timeout alarm duration | 0–65535 s. MOD1. Available after **Request configuration** has reported the setting. |
+| Timeout alarm repeat interval | 0–255 min. MOD1. |
+| Calculation flag | 0–7. MOD2. |
+| PA8 or single contact counter value | 0–16777215. MOD1 and MOD2. |
+| PA4 counter value, PB15 counter value | 0–16777215. MOD2. |
+| Event reporting | Switch. MOD1. |
+| Cumulative counting | Switch. MOD1 and MOD2. |
+| Time synchronization | Switch. Not reported back. |
+| Input mode | Select between `cpl01` and `cpl03`. |
+| Request device status, Request configuration | Buttons. |
+| Clear all counters | Button. MOD1 and MOD2. |
+
+### Actions
+
+Both actions target a CPL03-LB device and are not reported back.
+
+- `dragino_lorawan.cpl03lb_set_mod2_trigger`: sets the trigger of one MOD2 input
+  (`channel` 1–3, `rising`, `delay_milliseconds` 0–65535). Needs MOD2 and
+  firmware 1.1.3 or newer.
+- `dragino_lorawan.cpl03lb_set_report_on_change`: enables or disables reporting
+  on change with a threshold for each MOD2 input (`pa8_threshold`,
+  `pa4_threshold`, `pb15_threshold`, 0–65535). Needs MOD2 and firmware 1.1.1 or
+  newer.
+
+History, writes in MOD4, listen-before-talk and radio settings are not available.
