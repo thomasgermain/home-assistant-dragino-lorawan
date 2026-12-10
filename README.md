@@ -40,6 +40,7 @@ TTN/TTS means The Things Network / The Things Stack.
 | Device | Connections |
 | --- | --- |
 | [CPL03-LB](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/cpl03lb.md) | ChirpStack, TTN/TTS |
+| [DDS45-LB](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/dds45lb.md) | ChirpStack, TTN/TTS |
 | [LDDS75](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/ldds75.md) | ChirpStack, TTN/TTS |
 | [LDS02](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lds02.md) | ChirpStack, TTN/TTS |
 | [LHT52](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/blob/main/docs/devices/lht52.md) | TTN/TTS |

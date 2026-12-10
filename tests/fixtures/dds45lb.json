@@ -1,0 +1,10 @@
+{
+  "model": "DDS45LB",
+  "f_port": 2,
+  "payload": "0cfc051e000ccc01",
+  "expected": {
+    "distance": 1310,
+    "battery_voltage": 3.324,
+    "external_temperature": 327.6
+  }
+}

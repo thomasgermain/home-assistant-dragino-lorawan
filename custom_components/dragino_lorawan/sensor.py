@@ -23,6 +23,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from dragino_lorawan import (
     CPL03LB,
+    DDS45LB,
     LDDS75,
     LDS02,
     LHT52,
@@ -55,7 +56,7 @@ async def async_setup_entry(
         )
         if isinstance(
             coordinator.data,
-            (LHT65, LHT65N, LDS02, LWL02, CPL03LB, LDDS75, LHT52, LSE01),
+            (LHT65, LHT65N, LDS02, LWL02, CPL03LB, LDDS75, DDS45LB, LHT52, LSE01),
         ):
             async_add_entities(
                 [

@@ -2,6 +2,7 @@
 
 from dragino_lorawan import (
     CPL03LB,
+    DDS45LB,
     LDDS75,
     LDS02,
     LHT52,
@@ -21,6 +22,7 @@ MODELS: tuple[type[DraginoDevice], ...] = (
     LWL02,
     CPL03LB,
     LDDS75,
+    DDS45LB,
     LSE01,
     LT22222L,
 )

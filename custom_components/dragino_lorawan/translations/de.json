@@ -549,6 +549,9 @@
       },
       "digital_triggers": {
         "name": "Digitale Auslöseeingänge"
+      },
+      "interrupt_mode": {
+        "name": "Interrupt-Modus"
       }
     }
   },

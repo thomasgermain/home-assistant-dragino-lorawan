@@ -7,6 +7,7 @@ from typing import Any
 
 from dragino_lorawan import (
     CPL03LB,
+    DDS45LB,
     LDDS75,
     LDS02,
     LHT52,
@@ -315,6 +316,30 @@ async def test_ldds75_sensors(
         descriptor,
         stack,
         LDDS75,
+        entity_registry,
+        device_registry,
+    )
+
+
+@pytest.mark.parametrize("stack", DDS45LB.identifiers)
+@pytest.mark.usefixtures("connection_entry", "entity_registry_enabled_by_default")
+async def test_dds45lb_sensors(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_connection: MockConnection,
+    descriptor: DeviceDescriptor,
+    stack: str,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Replay the recorded DDS45-LB sensor payload."""
+    await _test_device_sensors(
+        hass,
+        config_entry,
+        mock_connection,
+        descriptor,
+        stack,
+        DDS45LB,
         entity_registry,
         device_registry,
     )

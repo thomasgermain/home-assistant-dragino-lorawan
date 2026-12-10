@@ -549,6 +549,9 @@
       },
       "digital_triggers": {
         "name": "Digital trigger inputs"
+      },
+      "interrupt_mode": {
+        "name": "Interrupt mode"
       }
     }
   },
