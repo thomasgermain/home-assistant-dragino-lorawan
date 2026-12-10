@@ -1238,7 +1238,7 @@ wheels = [
 
 [[package]]
 name = "home-assistant-dragino-lorawan"
-version = "0.6.2"
+version = "0.6.3"
 source = { virtual = "." }
 
 [package.dev-dependencies]
